@@ -1,3 +1,5 @@
+"use client";
+
 /* eslint-disable */
 import { createEditor as createDefaultEditor } from './default'
 import { createEditor as createPerfEditor } from './perf'
@@ -17,7 +19,7 @@ const factory = {
 const query = typeof location !== 'undefined' && new URLSearchParams(location.search)
 const name = ((query && query.get('template')) || 'default') as keyof typeof factory
 
-const create = factory[name]
+const create: (...args: any[]) => any = factory[name]
 
 if (!create) {
   throw new Error(`template with name ${name} not found`)
@@ -28,5 +30,5 @@ export const createEditor = ((...args: Parameters<typeof create>) => {
     args[0].classList.add('headless')
     document.body.style.overflow = 'hidden';
   }
-  return create.apply(this, args)
+  return create(...args)
 }) as typeof create
