@@ -141,37 +141,30 @@ export default function CanvasEditorPage() {
   // For now, always edit mode. Later, use router/query for view/edit
   return (
     <AuthenticatedLayout user={user}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', height: 'calc(100vh - 64px - 4rem)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '2rem' }}>
-          <h1 style={{ fontSize: '2rem', fontWeight: 700 }}>{onboardingDiagram.name}</h1>
-          <span style={{ color: '#888', fontSize: '1rem' }}>Last updated: {onboardingDiagram.updated}</span>
+          <h1 style={{ fontSize: '1.5rem', fontWeight: 700 }}>{onboardingDiagram.name}</h1>
+          <span style={{ color: '#888', fontSize: '0.9rem' }}>Last updated: {onboardingDiagram.updated}</span>
           <div style={{ marginLeft: 'auto', display: 'flex', gap: '1rem' }}>
-            <button style={{ padding: '0.5rem 1.5rem', borderRadius: 8, background: '#18181b', color: '#fff', border: 'none', fontWeight: 600 }}>
+            <button style={{ padding: '0.4rem 1.2rem', borderRadius: 8, background: '#18181b', color: '#fff', border: 'none', fontWeight: 600, fontSize: '0.9rem' }}>
               Save
             </button>
-            <button style={{ padding: '0.5rem 1.5rem', borderRadius: 8, background: '#ececec', color: '#18181b', border: 'none', fontWeight: 600 }}>
+            <button style={{ padding: '0.4rem 1.2rem', borderRadius: 8, background: '#ececec', color: '#18181b', border: 'none', fontWeight: 600, fontSize: '0.9rem' }}>
               View
             </button>
           </div>
         </div>
-        {/* Reviewers */}
-        <div style={{ marginBottom: '1rem', color: '#666', fontSize: '1rem' }}>
-          <strong>Reviewers:</strong> {onboardingDiagram.reviewers.join(', ')}
-        </div>
-        {/* Rete.js Canvas Area */}
+        {/* Rete.js Canvas Area - Maximized */}
         <div style={{
           background: '#fff',
-          borderRadius: 12,
-          minHeight: 480,
+          borderRadius: 8,
+          flex: 1,
           boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
-          padding: '2rem',
+          padding: '1rem',
           display: 'flex',
           flexDirection: 'column',
-          gap: '1rem',
-          alignItems: 'center',
-          justifyContent: 'center',
         }}>
-          <div style={{ width: '100%', height: 400 }}>
+          <div style={{ width: '100%', height: '100%' }}>
             {/* Rete editor with diagram data */}
             <Rete diagram={onboardingDiagram} />
           </div>

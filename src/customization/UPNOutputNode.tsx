@@ -1,16 +1,10 @@
 import React from "react";
-import { CustomNode } from "./CustomNode";
+import { UPNNode } from "./UPNNode";
 
 export function UPNOutputNode(props: any) {
   return (
-    <CustomNode
+    <UPNNode
       {...props}
-      styles={() => ({
-        background: "#fbc02d",
-        border: "2px solid #f9a825",
-        borderRadius: "12px",
-        color: "#000"
-      })}
     />
   );
 }
