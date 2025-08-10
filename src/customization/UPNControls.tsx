@@ -61,7 +61,7 @@ export function UPNProcessComponent(props: { data: UPNProcessControl }) {
         borderRadius: "8px",
         color: "#000",
         position: "relative",
-        padding: "16px",
+        padding: "32px 16px 16px 16px", // Increased top padding to 32px
         minWidth: "300px",
         maxWidth: "320px",
         fontFamily: "system-ui, -apple-system, sans-serif",
@@ -73,7 +73,7 @@ export function UPNProcessComponent(props: { data: UPNProcessControl }) {
       }}
     >
       {/* What Section */}
-      <div style={{ marginBottom: "16px" }}>
+      <div style={{ marginBottom: "16px", marginTop: "8px" }}> {/* Added top margin */}
         <div style={{
           fontSize: "15px",
           fontWeight: "700",
@@ -183,95 +183,136 @@ export function UPNProcessComponent(props: { data: UPNProcessControl }) {
         </div>
       </div>
 
-      {/* Drilldown button */}
-      <button
-        title="Drill down"
-        onClick={(e) => {
-          e.stopPropagation();
-          data.onDrilldown?.();
-        }}
-        style={{
-          position: "absolute",
-          right: 12,
-          bottom: 12,
-          background: "#fff",
-          color: "#5C6BC0",
-          border: "2px solid #5C6BC0",
-          borderRadius: "50%",
-          width: 28,
-          height: 28,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          boxShadow: "0 2px 8px rgba(0,0,0,0.2)",
-          cursor: "pointer",
-          transition: "all 0.2s ease"
-        }}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.background = "#5C6BC0";
-          e.currentTarget.style.color = "#fff";
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.background = "#fff";
-          e.currentTarget.style.color = "#5C6BC0";
-        }}
-      >
-        <span style={{ fontWeight: "bold", fontSize: 14 }}>↓</span>
-      </button>
+      {/* Drilldown corner - top-left */}
+      {data.onDrilldown && (
+        <>
+          {/* Triangular shaded area */}
+          <div
+            style={{
+              position: "absolute",
+              top: 0,
+              left: 0,
+              width: 0,
+              height: 0,
+              borderLeft: "56px solid rgba(0,0,0,0.15)",
+              borderBottom: "56px solid transparent",
+              borderTopLeftRadius: "8px"
+            }}
+          />
+          {/* Drilldown button */}
+          <button
+            title="Drill down"
+            onClick={(e) => {
+              e.stopPropagation();
+              data.onDrilldown?.();
+            }}
+            style={{
+              position: "absolute",
+              left: 6,
+              top: 6,
+              background: "#fff",
+              color: "#5C6BC0",
+              border: "1px solid #5C6BC0",
+              borderRadius: "50%",
+              width: 24,
+              height: 24,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              boxShadow: "0 1px 4px rgba(0,0,0,0.2)",
+              cursor: "pointer",
+              transition: "all 0.2s ease",
+              fontSize: "12px",
+              fontWeight: "bold"
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = "#5C6BC0";
+              e.currentTarget.style.color = "#fff";
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = "#fff";
+              e.currentTarget.style.color = "#5C6BC0";
+            }}
+          >
+            ↓
+          </button>
+        </>
+      )}
 
-      {/* Attachments button */}
-      <button
-        title="Attachments"
-        onClick={(e) => {
-          e.stopPropagation();
-          data.onAttachmentClick?.();
-        }}
-        style={{
-          position: "absolute",
-          left: 12,
-          bottom: 12,
-          background: "#fff",
-          color: "#5C6BC0",
-          border: "2px solid #5C6BC0",
-          borderRadius: "50%",
-          width: 28,
-          height: 28,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          boxShadow: "0 2px 8px rgba(0,0,0,0.2)",
-          cursor: "pointer",
-          transition: "all 0.2s ease"
-        }}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.background = "#5C6BC0";
-          e.currentTarget.style.color = "#fff";
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.background = "#fff";
-          e.currentTarget.style.color = "#5C6BC0";
-        }}
-      >
-        <span role="img" aria-label="attachment" style={{ fontSize: 12 }}>📎</span>
-        {attachmentCount > 0 && (
+      {/* Attachments corner - top-right */}
+      {attachmentCount > 0 && (
+        <>
+          {/* Triangular shaded area */}
+          <div
+            style={{
+              position: "absolute",
+              top: 0,
+              right: 0,
+              width: 0,
+              height: 0,
+              borderRight: "56px solid rgba(0,0,0,0.15)",
+              borderBottom: "56px solid transparent",
+              borderTopRightRadius: "8px"
+            }}
+          />
+          {/* Attachments button */}
+          <button
+            title="Attachments"
+            onClick={(e) => {
+              e.stopPropagation();
+              data.onAttachmentClick?.();
+            }}
+            style={{
+              position: "absolute",
+              right: 6,
+              top: 6,
+              background: "#fff",
+              color: "#5C6BC0",
+              border: "1px solid #5C6BC0",
+              borderRadius: "50%",
+              width: 24,
+              height: 24,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              boxShadow: "0 1px 4px rgba(0,0,0,0.2)",
+              cursor: "pointer",
+              transition: "all 0.2s ease",
+              fontSize: "10px"
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = "#5C6BC0";
+              e.currentTarget.style.color = "#fff";
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = "#fff";
+              e.currentTarget.style.color = "#5C6BC0";
+            }}
+          >
+            📎
+          </button>
+          {/* Attachment count badge */}
           <span style={{
             position: "absolute",
-            top: -8,
-            right: -8,
+            top: 0,
+            right: 0,
             background: "#f44336",
             color: "#fff",
             borderRadius: "50%",
             fontSize: 9,
-            width: 18,
-            height: 18,
+            width: 16,
+            height: 16,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            border: "2px solid #fff",
-            fontWeight: "bold"
-          }}>{attachmentCount}</span>
-        )}
-      </button>
+            border: "1px solid #fff",
+            fontWeight: "bold",
+            minWidth: "16px"
+          }}>
+            {attachmentCount}
+          </span>
+        </>
+      )}
     </div>
   );
 }
