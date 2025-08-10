@@ -3,17 +3,20 @@ import styled from "styled-components";
 import { $socketsize } from "./vars";
 
 const Styles = styled.div`
-  display: inline-block;
   cursor: pointer;
-  border: 1px solid grey;
+  border: 2px solid #5C6BC0;
   width: ${$socketsize}px;
-  height: ${$socketsize * 2}px;
-  vertical-align: middle;
+  height: ${$socketsize}px;
+  border-radius: 50%;
   background: #fff;
   z-index: 2;
   box-sizing: border-box;
+  transition: all 0.2s ease;
+  
   &:hover {
-    background: #ddd;
+    background: #5C6BC0;
+    border-color: #3F51B5;
+    transform: scale(1.1);
   }
 `;
 

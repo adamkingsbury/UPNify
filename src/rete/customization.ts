@@ -100,7 +100,7 @@ export async function createEditor(container: HTMLElement) {
           }
           return ReactPresets.classic.Node;
         },
-        control: (data: any) => {
+        control: ((data: any) => {
           const control = data.payload;
           if (control instanceof UPNProcessControl) {
             return UPNProcessComponent;
@@ -115,7 +115,7 @@ export async function createEditor(container: HTMLElement) {
             return UPNActorComponent;
           }
           return ReactPresets.classic.Control;
-        },
+        }) as any,
         socket() {
           return CustomSocket;
         },

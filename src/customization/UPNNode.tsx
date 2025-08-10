@@ -48,6 +48,11 @@ export const UPNNodeStyles = styled.div<
     top: 50%;
     transform: translateY(-50%);
     z-index: 10;
+    width: ${$socketsize}px;
+    height: ${$socketsize}px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
   
   .upn-output-socket {
@@ -56,6 +61,11 @@ export const UPNNodeStyles = styled.div<
     top: 50%;
     transform: translateY(-50%);
     z-index: 10;
+    width: ${$socketsize}px;
+    height: ${$socketsize}px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
   
   /* Resize handles */
@@ -216,52 +226,53 @@ export function UPNNode<Scheme extends ClassicScheme>(props: Props<Scheme>) {
     
     // Calculate new dimensions based on resize direction
     switch (resizeState.direction) {
-      case 'se': // southeast
+      case 'se': // southeast - no position change needed
         newWidth = resizeState.startWidth + deltaX;
         newHeight = resizeState.startHeight + deltaY;
         break;
-      case 's': // south
+      case 's': // south - no position change needed
         newHeight = resizeState.startHeight + deltaY;
         break;
-      case 'e': // east
+      case 'e': // east - no position change needed
         newWidth = resizeState.startWidth + deltaX;
         break;
-      case 'sw': // southwest
+      case 'sw': // southwest - adjust X position to keep right edge fixed
         newWidth = resizeState.startWidth - deltaX;
         newHeight = resizeState.startHeight + deltaY;
         break;
-      case 'w': // west
+      case 'w': // west - adjust X position to keep right edge fixed
         newWidth = resizeState.startWidth - deltaX;
         break;
-      case 'nw': // northwest
+      case 'nw': // northwest - adjust both X and Y positions
         newWidth = resizeState.startWidth - deltaX;
         newHeight = resizeState.startHeight - deltaY;
         break;
-      case 'n': // north
+      case 'n': // north - adjust Y position to keep bottom edge fixed
         newHeight = resizeState.startHeight - deltaY;
         break;
-      case 'ne': // northeast
+      case 'ne': // northeast - adjust Y position to keep bottom edge fixed
         newWidth = resizeState.startWidth + deltaX;
         newHeight = resizeState.startHeight - deltaY;
         break;
     }
     
     // Apply constraints
-    newWidth = Math.max(200, Math.min(800, newWidth));
-    newHeight = Math.max(100, Math.min(600, newHeight));
+    const constrainedWidth = Math.max(200, Math.min(800, newWidth));
+    const constrainedHeight = Math.max(100, Math.min(600, newHeight));
     
     // Update live dimensions for immediate visual feedback
-    setLiveDimensions({ width: newWidth, height: newHeight });
+    setLiveDimensions({ width: constrainedWidth, height: constrainedHeight });
     
     // Update the node data
-    (props.data as any).width = newWidth;
-    (props.data as any).height = newHeight;
+    (props.data as any).width = constrainedWidth;
+    (props.data as any).height = constrainedHeight;
     
-    // Emit a resize event to update the area
+    // Update the node data
     props.emit({
       type: 'noderesized' as any,
       data: {
-        size: { width: newWidth, height: newHeight }
+        nodeId: id,
+        size: { width: constrainedWidth, height: constrainedHeight }
       }
     } as any);
   }, [resizeState, id, props]);
