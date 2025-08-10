@@ -14,6 +14,14 @@ export const UPNNodeStyles = styled.div<
   position: relative;
   user-select: none;
   
+  /* Force dimensions to prevent resizing during arrangement */
+  width: ${props => props.width || 300}px !important;
+  height: ${props => props.height || 150}px !important;
+  min-width: ${props => props.width || 300}px !important;
+  min-height: ${props => props.height || 150}px !important;
+  max-width: ${props => props.width || 300}px !important;
+  max-height: ${props => props.height || 150}px !important;
+  
   ${(props) =>
     props.selected &&
     css`
@@ -26,6 +34,7 @@ export const UPNNodeStyles = styled.div<
     position: relative;
     width: 100%;
     height: 100%;
+    overflow: hidden; /* Prevent content overflow */
   }
   
   .upn-input-socket {
@@ -79,11 +88,9 @@ export function UPNNode<Scheme extends ClassicScheme>(props: Props<Scheme>) {
   return (
     <UPNNodeStyles
       selected={selected}
+      width={props.data.width}
+      height={props.data.height}
       data-testid="upn-node"
-      onPointerDown={(e) => props.emit({ type: 'pointerdown', data: { id, event: e.nativeEvent } })}
-      onPointerUp={(e) => props.emit({ type: 'pointerup', data: { id, event: e.nativeEvent } })}
-      onPointerMove={(e) => props.emit({ type: 'pointermove', data: { id, event: e.nativeEvent } })}
-      onDoubleClick={(e) => props.emit({ type: 'nodepicked', data: { id, event: e.nativeEvent } })}
     >
       {/* Input sockets - positioned absolutely on the left side */}
       {inputs.map(([key, input]) =>

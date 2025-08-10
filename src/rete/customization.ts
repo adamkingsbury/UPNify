@@ -13,6 +13,7 @@ import {
   Presets as ReactPresets,
 } from 'rete-react-plugin';
 import { createRoot } from 'react-dom/client';
+import { AutoArrangePlugin, Presets as ArrangePresets } from "rete-auto-arrange-plugin";
 
 
 import { CustomNode } from '../customization/CustomNode';
@@ -34,11 +35,40 @@ import {
 
 import { addCustomBackground } from '../customization/custom-background';
 
+// Custom Node class with width and height for auto-arrangement
+class UPNBaseNode extends ClassicPreset.Node {
+  width: number = 300;
+  height: number = 150;
+
+  constructor(label: string, nodeType?: string) {
+    super(label);
+    // Store node type for later use
+    (this as any).data = { type: nodeType || 'default' };
+    
+    // Set specific dimensions based on node type
+    switch (nodeType) {
+      case 'UPNProcessNode':
+        this.width = 320;
+        this.height = 180;
+        break;
+      case 'UPNInputNode':
+      case 'UPNOutputNode':
+      case 'UPNActorNode':
+        this.width = 180;
+        this.height = 120;
+        break;
+      default:
+        this.width = 300;
+        this.height = 150;
+    }
+  }
+}
+
 type Schemes = GetSchemes<
-  ClassicPreset.Node,
-  ClassicPreset.Connection<ClassicPreset.Node, ClassicPreset.Node>
+  UPNBaseNode,
+  ClassicPreset.Connection<UPNBaseNode, UPNBaseNode>
 >;
-type AreaExtra = ReactArea2D<Schemes>;
+type AreaExtra = ReactArea2D<any>;
 
 const socket = new ClassicPreset.Socket('socket');
 
@@ -46,8 +76,12 @@ const socket = new ClassicPreset.Socket('socket');
 export async function createEditor(container: HTMLElement) {
   const editor = new NodeEditor<Schemes>();
   const area = new AreaPlugin<Schemes, AreaExtra>(container);
-  const connection = new ConnectionPlugin<Schemes, AreaExtra>();
+  const connection = new ConnectionPlugin<any, any>();
   const reactRender = new ReactPlugin<Schemes, AreaExtra>({ createRoot });
+  const arrange = new AutoArrangePlugin<any>();
+
+  // Setup auto-arrange plugin with default preset
+  arrange.addPreset(ArrangePresets.classic.setup());
 
   AreaExtensions.selectableNodes(area, AreaExtensions.selector(), {
     accumulating: AreaExtensions.accumulateOnCtrl(),
@@ -66,17 +100,18 @@ export async function createEditor(container: HTMLElement) {
           }
           return ReactPresets.classic.Node;
         },
-        control(data) {
-          if (data.payload instanceof UPNProcessControl) {
+        control: (data: any) => {
+          const control = data.payload;
+          if (control instanceof UPNProcessControl) {
             return UPNProcessComponent;
           }
-          if (data.payload instanceof UPNInputControl) {
+          if (control instanceof UPNInputControl) {
             return UPNInputComponent;
           }
-          if (data.payload instanceof UPNOutputControl) {
+          if (control instanceof UPNOutputControl) {
             return UPNOutputComponent;
           }
-          if (data.payload instanceof UPNActorControl) {
+          if (control instanceof UPNActorControl) {
             return UPNActorComponent;
           }
           return ReactPresets.classic.Control;
@@ -110,22 +145,24 @@ export async function createEditor(container: HTMLElement) {
           return CustomConnection;
         },
       },
-    })
+    }) as any
   );
 
-  connection.addPreset(ConnectionPresets.classic.setup());
+  connection.addPreset(ConnectionPresets.classic.setup() as any);
 
   addCustomBackground(area);
 
   editor.use(area);
   area.use(connection);
   area.use(reactRender);
+  area.use(arrange);
 
   AreaExtensions.simpleNodesOrder(area);
 
   return {
     editor,
     area,
+    arrange,
     destroy: () => area.destroy(),
   };
 }
@@ -145,13 +182,10 @@ export async function loadDiagram(editor: NodeEditor<Schemes>, area: AreaPlugin<
   }
 
   if (diagram && diagram.nodes && diagram.connections) {
-    const nodeMap: Record<string, ClassicPreset.Node> = {};
+    const nodeMap: Record<string, UPNBaseNode> = {};
     for (const n of diagram.nodes) {
-      // Create standard Rete nodes
-      const node = new ClassicPreset.Node(n.label || '');
-      
-      // Store type data for connection detection
-      (node as any).data = { type: n.type };
+      // Create UPNBaseNode with type-specific dimensions
+      const node = new UPNBaseNode(n.label || '', n.type);
       
       // Add appropriate controls based on node type
       switch (n.type) {
@@ -209,5 +243,99 @@ export async function loadDiagram(editor: NodeEditor<Schemes>, area: AreaPlugin<
     setTimeout(() => {
       AreaExtensions.zoomAt(area, editor.getNodes());
     }, 300);
+  }
+}
+
+// Function to trigger auto-arrangement
+export async function arrangeNodes(arrange: AutoArrangePlugin<any>, area: AreaPlugin<Schemes, AreaExtra>, editor: NodeEditor<Schemes>) {
+  try {
+    // Trigger the auto-arrangement with UPN-optimized options
+    await arrange.layout({
+      options: {
+        'elk.algorithm': 'layered',
+        'elk.direction': 'RIGHT',
+        'elk.spacing.nodeNode': '80',
+        'elk.layered.spacing.nodeNodeBetweenLayers': '100',
+        'elk.spacing.portPort': '20',
+        'elk.layered.nodePlacement.strategy': 'SIMPLE',
+        'elk.layered.crossingMinimization.strategy': 'LAYER_SWEEP',
+        'elk.nodeSize.constraints': 'FIXED_SIZE',
+        'elk.nodeSize.options': 'DEFAULT_MINIMUM_SIZE'
+      }
+    });
+    
+    // Fit viewport to show all nodes after arrangement
+    setTimeout(() => {
+      AreaExtensions.zoomAt(area, editor.getNodes());
+    }, 100);
+  } catch (error) {
+    console.error('Error during auto-arrangement:', error);
+  }
+}
+
+// Additional arrangement function for vertical flow (UPN processes often flow vertically)
+export async function arrangeNodesVertical(arrange: AutoArrangePlugin<any>, area: AreaPlugin<Schemes, AreaExtra>, editor: NodeEditor<Schemes>) {
+  try {
+    await arrange.layout({
+      options: {
+        'elk.algorithm': 'layered',
+        'elk.direction': 'DOWN',
+        'elk.spacing.nodeNode': '60',
+        'elk.layered.spacing.nodeNodeBetweenLayers': '80',
+        'elk.spacing.portPort': '15',
+        'elk.layered.nodePlacement.strategy': 'SIMPLE',
+        'elk.nodeSize.constraints': 'FIXED_SIZE',
+        'elk.nodeSize.options': 'DEFAULT_MINIMUM_SIZE'
+      }
+    });
+    
+    setTimeout(() => {
+      AreaExtensions.zoomAt(area, editor.getNodes());
+    }, 100);
+  } catch (error) {
+    console.error('Error during vertical auto-arrangement:', error);
+  }
+}
+
+// Animated arrangement function
+export async function arrangeNodesAnimated(arrange: AutoArrangePlugin<any>, area: AreaPlugin<Schemes, AreaExtra>, editor: NodeEditor<Schemes>, vertical = false) {
+  try {
+    const options = vertical ? {
+      'elk.algorithm': 'layered',
+      'elk.direction': 'DOWN',
+      'elk.spacing.nodeNode': '60',
+      'elk.layered.spacing.nodeNodeBetweenLayers': '80',
+      'elk.spacing.portPort': '15',
+      'elk.layered.nodePlacement.strategy': 'SIMPLE',
+      'elk.nodeSize.constraints': 'FIXED_SIZE',
+      'elk.nodeSize.options': 'DEFAULT_MINIMUM_SIZE'
+    } : {
+      'elk.algorithm': 'layered',
+      'elk.direction': 'RIGHT',
+      'elk.spacing.nodeNode': '80',
+      'elk.layered.spacing.nodeNodeBetweenLayers': '100',
+      'elk.spacing.portPort': '20',
+      'elk.layered.nodePlacement.strategy': 'SIMPLE',
+      'elk.layered.crossingMinimization.strategy': 'LAYER_SWEEP',
+      'elk.nodeSize.constraints': 'FIXED_SIZE',
+      'elk.nodeSize.options': 'DEFAULT_MINIMUM_SIZE'
+    };
+
+    await arrange.layout({
+      options: options as any,
+      applier: async (nodes: any, animate: any) => {
+        const duration = 500; // Animation duration in ms
+        await animate(nodes, { 
+          duration, 
+          timingFunction: (t: number) => 1 - Math.pow(1 - t, 3)
+        });
+      }
+    } as any);
+    
+    setTimeout(() => {
+      AreaExtensions.zoomAt(area, editor.getNodes());
+    }, 600); // Wait for animation to complete
+  } catch (error) {
+    console.error('Error during animated auto-arrangement:', error);
   }
 }
