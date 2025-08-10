@@ -1,7 +1,6 @@
 import React from "react";
 import AuthenticatedLayout from "../authenticated-layout";
 import Rete from "../Rete";
-import { createEditor as createUPNEditor } from '../../rete/customization';
 
 // Mock onboarding process flow diagram data
 const onboardingDiagram = {
@@ -14,19 +13,39 @@ const onboardingDiagram = {
       id: "start",
       type: "UPNInputNode",
       label: "Start Onboarding",
-      activity: "Receive offer acceptance",
-      resource: "HR (Responsible)",
-      extra: "",
-      attachments: [],
       position: { x: 100, y: 200 }
     },
     {
       id: "paperwork",
       type: "UPNProcessNode",
-      label: "Complete Paperwork",
       activity: "Send onboarding documents",
-      resource: "HR (Accountable)",
+      who: [
+        {
+          name: "HR Team",
+          uuid: "hr-001",
+          position: 1,
+          responsible: false,
+          accountable: true,
+          support: false,
+          consulted: false,
+          informed: false
+        },
+        {
+          name: "Legal Team",
+          uuid: "legal-001",
+          position: 2,
+          responsible: false,
+          accountable: false,
+          support: true,
+          consulted: false,
+          informed: false
+        }
+      ],
       extra: "Due within 2 days",
+      systems: [
+        { name: "HRIS System", position: 1 },
+        { name: "Document Management", position: 2 }
+      ],
       attachments: [{ name: "Welcome Pack.pdf" }],
       position: { x: 350, y: 200 },
       drilldown: true
@@ -34,20 +53,69 @@ const onboardingDiagram = {
     {
       id: "it-setup",
       type: "UPNProcessNode",
-      label: "IT Setup",
       activity: "Provision accounts & hardware",
-      resource: "IT (Responsible)",
+      who: [
+        {
+          name: "IT Team",
+          uuid: "it-001",
+          position: 1,
+          responsible: true,
+          accountable: false,
+          support: false,
+          consulted: false,
+          informed: false
+        },
+        {
+          name: "Security Team",
+          uuid: "sec-001",
+          position: 2,
+          responsible: false,
+          accountable: false,
+          support: false,
+          consulted: true,
+          informed: false
+        }
+      ],
       extra: "Laptop, Email, Slack",
+      systems: [
+        { name: "Active Directory", position: 1 },
+        { name: "Asset Management", position: 2 },
+        { name: "Email System", position: 3 }
+      ],
       attachments: [{ name: "IT Checklist.docx" }],
       position: { x: 600, y: 200 }
     },
     {
       id: "orientation",
       type: "UPNProcessNode",
-      label: "Orientation",
       activity: "Schedule orientation session",
-      resource: "Manager (Consulted)",
+      who: [
+        {
+          name: "Hiring Manager",
+          uuid: "mgr-001",
+          position: 1,
+          responsible: true,
+          accountable: false,
+          support: false,
+          consulted: false,
+          informed: false
+        },
+        {
+          name: "HR Team",
+          uuid: "hr-001",
+          position: 2,
+          responsible: false,
+          accountable: false,
+          support: true,
+          consulted: false,
+          informed: false
+        }
+      ],
       extra: "First week",
+      systems: [
+        { name: "Learning Management System", position: 1 },
+        { name: "Calendar System", position: 2 }
+      ],
       attachments: [],
       position: { x: 850, y: 200 }
     },
@@ -55,10 +123,6 @@ const onboardingDiagram = {
       id: "end",
       type: "UPNOutputNode",
       label: "Onboarding Complete",
-      activity: "",
-      resource: "",
-      extra: "",
-      attachments: [],
       position: { x: 1100, y: 200 }
     }
   ],
@@ -108,8 +172,8 @@ export default function CanvasEditorPage() {
           justifyContent: 'center',
         }}>
           <div style={{ width: '100%', height: 400 }}>
-            {/* Force UPN demo editor for this page */}
-            <Rete createEditor={createUPNEditor} diagram={onboardingDiagram} />
+            {/* Rete editor with diagram data */}
+            <Rete diagram={onboardingDiagram} />
           </div>
         </div>
       </div>

@@ -13,10 +13,10 @@ const Svg = styled.svg`
 
 const Path = styled.path<{ styles?: (props: any) => any }>`
   fill: none;
-  stroke-width: 4px;
-  stroke: #1976d2;
-  stroke-dasharray: 6 4;
+  stroke-width: 3px;
+  stroke: #424242;
   pointer-events: auto;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
   ${(props) => props.styles && props.styles(props)}
 `;
 
