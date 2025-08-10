@@ -62,24 +62,34 @@ export function UPNProcessComponent(props: { data: UPNProcessControl }) {
         color: "#000",
         position: "relative",
         padding: "32px 16px 16px 16px", // Increased top padding to 32px
-        minWidth: "300px",
-        maxWidth: "320px",
         fontFamily: "system-ui, -apple-system, sans-serif",
         boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
         pointerEvents: "auto",
         width: "100%",
         height: "100%",
-        boxSizing: "border-box"
+        boxSizing: "border-box",
+        overflow: "hidden", // Prevent content from overflowing during resize
+        display: "flex",
+        flexDirection: "column"
       }}
     >
-      {/* What Section */}
-      <div style={{ marginBottom: "16px", marginTop: "8px" }}> {/* Added top margin */}
+      {/* What Section - Expanded to fill available space */}
+      <div style={{ 
+        flex: "1 1 auto", 
+        marginBottom: "16px", 
+        marginTop: "8px",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "center",
+        minHeight: "60px" // Ensure minimum height for readability
+      }}>
         <div style={{
           fontSize: "15px",
           fontWeight: "700",
           marginBottom: "6px",
           color: "#000",
-          letterSpacing: "0.5px"
+          letterSpacing: "0.5px",
+          textAlign: "center"
         }}>
           What:
         </div>
@@ -87,7 +97,11 @@ export function UPNProcessComponent(props: { data: UPNProcessControl }) {
           fontSize: "13px",
           lineHeight: "1.4",
           color: "#000",
-          textAlign: "left"
+          textAlign: "center",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          flex: "1"
         }}>
           {data.activity}
         </div>
@@ -96,7 +110,7 @@ export function UPNProcessComponent(props: { data: UPNProcessControl }) {
             fontSize: "11px",
             lineHeight: "1.3",
             color: "#2C3E50",
-            textAlign: "left",
+            textAlign: "center",
             marginTop: "6px",
             fontStyle: "italic",
             background: "rgba(255,255,255,0.2)",
@@ -108,18 +122,28 @@ export function UPNProcessComponent(props: { data: UPNProcessControl }) {
         )}
       </div>
 
-      {/* Who Section */}
-      <div style={{ marginBottom: "16px" }}>
+      {/* Who Section - Compact, bottom-aligned */}
+      <div style={{ 
+        marginBottom: "16px",
+        flexShrink: 0
+      }}>
         <div style={{
           fontSize: "15px",
           fontWeight: "700",
           marginBottom: "6px",
           color: "#000",
-          letterSpacing: "0.5px"
+          letterSpacing: "0.5px",
+          textAlign: "center"
         }}>
           Who:
         </div>
-        <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+        <div style={{ 
+          display: "flex", 
+          gap: "8px", 
+          flexWrap: "wrap",
+          justifyContent: "space-around",
+          alignItems: "center"
+        }}>
           {whoList.map((person: any, index: number) => {
             const rasciAssignment = getRasciAssignment(person);
             return (
@@ -135,7 +159,9 @@ export function UPNProcessComponent(props: { data: UPNProcessControl }) {
                   display: "flex",
                   alignItems: "center",
                   gap: "6px",
-                  boxShadow: "0 2px 6px rgba(0,0,0,0.2)"
+                  boxShadow: "0 2px 6px rgba(0,0,0,0.2)",
+                  minWidth: "fit-content",
+                  flex: "0 0 auto"
                 }}
               >
                 {person.name}
@@ -161,21 +187,26 @@ export function UPNProcessComponent(props: { data: UPNProcessControl }) {
         </div>
       </div>
 
-      {/* Systems Section */}
-      <div style={{ marginBottom: "12px" }}>
+      {/* Systems Section - Compact, bottom-aligned */}
+      <div style={{ 
+        marginBottom: "12px",
+        flexShrink: 0
+      }}>
         <div style={{
           fontSize: "15px",
           fontWeight: "700",
           marginBottom: "6px",
           color: "#000",
-          letterSpacing: "0.5px"
+          letterSpacing: "0.5px",
+          textAlign: "center"
         }}>
           Systems:
         </div>
         <div style={{
           fontSize: "13px",
           color: "#000",
-          lineHeight: "1.4"
+          lineHeight: "1.4",
+          textAlign: "center"
         }}>
           {systemsList.map((system: any, index: number) => 
             typeof system === 'string' ? system : system.name
@@ -329,7 +360,6 @@ export function UPNInputComponent(props: { data: UPNInputControl }) {
         fontSize: "14px",
         fontWeight: "600",
         textAlign: "center",
-        minWidth: "140px",
         fontFamily: "system-ui, -apple-system, sans-serif",
         boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
         letterSpacing: "0.3px",
@@ -358,7 +388,6 @@ export function UPNOutputComponent(props: { data: UPNOutputControl }) {
         fontSize: "14px",
         fontWeight: "600",
         textAlign: "center",
-        minWidth: "140px",
         fontFamily: "system-ui, -apple-system, sans-serif",
         boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
         letterSpacing: "0.3px",
@@ -387,7 +416,6 @@ export function UPNActorComponent(props: { data: UPNActorControl }) {
         fontSize: "14px",
         fontWeight: "600",
         textAlign: "center",
-        minWidth: "140px",
         fontFamily: "system-ui, -apple-system, sans-serif",
         boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
         letterSpacing: "0.3px",
